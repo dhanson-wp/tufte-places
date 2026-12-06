@@ -23,6 +23,7 @@ require_once __DIR__ . '/includes/map-link.php';
 require_once __DIR__ . '/includes/taxonomy.php';
 require_once __DIR__ . '/includes/admin-terms.php';
 require_once __DIR__ . '/includes/place-search.php';
+require_once __DIR__ . '/includes/photo-place.php';
 require_once __DIR__ . '/includes/attachments.php';
 require_once __DIR__ . '/includes/place-line.php';
 require_once __DIR__ . '/includes/render.php';
