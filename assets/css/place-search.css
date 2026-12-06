@@ -1,0 +1,58 @@
+/* Place search on the Add and Edit Place screens. */
+.tufte-places-search-box {
+	display: flex;
+	gap: 6px;
+	max-width: 95%;
+}
+
+.tufte-places-search-box input[type="search"] {
+	flex: 1;
+	min-width: 0;
+}
+
+.tufte-places-search-status:empty {
+	display: none;
+}
+
+.tufte-places-search-results {
+	margin: 4px 0 8px;
+	max-width: 95%;
+	border: 1px solid #c3c4c7;
+	background: #fff;
+}
+
+.tufte-places-search-results[hidden] {
+	display: none;
+}
+
+.tufte-places-search-results li {
+	margin: 0;
+	border-top: 1px solid #f0f0f1;
+}
+
+.tufte-places-search-results li:first-child {
+	border-top: 0;
+}
+
+.tufte-places-search-result {
+	display: block;
+	width: 100%;
+	padding: 8px 10px;
+	border: 0;
+	background: none;
+	text-align: left;
+	cursor: pointer;
+	color: #1d2327;
+}
+
+.tufte-places-search-result:hover,
+.tufte-places-search-result:focus {
+	background: #f0f6fc;
+	outline: 2px solid #2271b1;
+	outline-offset: -2px;
+}
+
+.tufte-places-search-result span {
+	display: block;
+	color: #50575e;
+}

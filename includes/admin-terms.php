@@ -2,8 +2,8 @@
 /**
  * Place fields on the term screens.
  *
- * Adds precision, Google Maps link, address, and coordinate fields to the add and edit forms for
- * the place taxonomy, and saves them.
+ * Adds precision, place search, Google Maps link, address, and coordinate
+ * fields to the add and edit forms for the place taxonomy, and saves them.
  *
  * @package Tufte_Places
  * @since 0.1.0
@@ -146,6 +146,8 @@ function tufte_places_print_term_fields( string $precision, string $map_url, str
 	<?php
 	$close( __( 'A general place shows only its name. It never stores or shows an address or coordinates.', 'tufte-places' ) );
 
+	tufte_places_print_search_field( $as_rows );
+
 	$open( __( 'Google Maps link', 'tufte-places' ), 'tufte_places_map_url', 'tufte-places-exact-field' );
 	printf( '<input type="url" name="tufte_places_map_url" id="tufte_places_map_url" value="%s" />', esc_attr( $map_url ) );
 	$close( __( 'Paste a link from Google Maps, including a share link from the app. Saving fills in the coordinates, and the address if it\'s empty.', 'tufte-places' ) );
@@ -156,11 +158,11 @@ function tufte_places_print_term_fields( string $precision, string $map_url, str
 
 	$open( __( 'Latitude', 'tufte-places' ), 'tufte_places_lat', 'tufte-places-exact-field' );
 	printf( '<input type="text" inputmode="decimal" name="tufte_places_lat" id="tufte_places_lat" value="%s" />', esc_attr( $lat ) );
-	$close( __( 'Filled in from the Google Maps link. A number from -90 to 90.', 'tufte-places' ) );
+	$close( __( 'Filled in by a search or the Google Maps link. A number from -90 to 90.', 'tufte-places' ) );
 
 	$open( __( 'Longitude', 'tufte-places' ), 'tufte_places_lng', 'tufte-places-exact-field' );
 	printf( '<input type="text" inputmode="decimal" name="tufte_places_lng" id="tufte_places_lng" value="%s" />', esc_attr( $lng ) );
-	$close( __( 'Filled in from the Google Maps link. A number from -180 to 180.', 'tufte-places' ) );
+	$close( __( 'Filled in by a search or the Google Maps link. A number from -180 to 180.', 'tufte-places' ) );
 }
 
 /**

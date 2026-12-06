@@ -15,6 +15,15 @@ Every place has a precision:
 
 `tufte_places_get_place( $term_id )` returns a place as a plain array.
 
+## Place search
+
+Most of the time I just want to type a name and be done. The place screen has a "Find the place" box: type a name or address, press Enter or Search, and pick a result. Picking fills in the address and coordinates, and the name if it's still empty. Nothing's saved until you save the place.
+
+- Results come from [OpenStreetMap's Nominatim](https://nominatim.org/), credited under the box. The address is the short version: street, town, then state and postcode.
+- The search goes through the site, on a REST route (`GET /tufte-places/v1/search?q=…`) only people who can manage places can use. Your browser never talks to Nominatim.
+- It follows Nominatim's usage policy: it searches when you ask, never as you type; it sends one request a second for the whole site; it names the plugin in its user agent and nothing about you or your site; and it caches each search for 15 minutes.
+- The box hides with the other exact-only fields when a place is General, so a general place still never gets an address or coordinates.
+
 ## Map links
 
 I never want to type coordinates, so an exact place can take a Google Maps link instead. Paste one into the "Google Maps link" field on the place screen, or send it as `meta.map_url` over REST, and saving fills in `lat` and `lng` from the link. If the link only has a search (`?q=Name,+Address`), it fills an empty address and leaves the coordinates blank.
