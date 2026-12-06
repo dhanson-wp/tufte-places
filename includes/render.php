@@ -140,14 +140,19 @@ function tufte_places_wrap( string $block_html, string $line_html, array $attrs 
 }
 
 /**
- * Wrap a block with its place line when its photos have places.
+ * Wrap a block with its place line when its photos have places, or, when no
+ * photo in the post has one, the post's own places under its first image or gallery.
  *
  * @param string $html  Rendered block.
  * @param array  $block Parsed block.
  * @return string
  */
 function tufte_places_maybe_add_line( string $html, array $block ): string {
-	$line = tufte_places_line_html( tufte_places_places_for_attachments( tufte_places_block_attachment_ids( $block ) ) );
+	$places = tufte_places_places_for_attachments( tufte_places_block_attachment_ids( $block ) );
+	if ( array() === $places ) {
+		$places = tufte_places_post_fallback_places( $block );
+	}
+	$line = tufte_places_line_html( tufte_places_fold_ancestors( $places ) );
 	if ( '' === $line ) {
 		return $html;
 	}

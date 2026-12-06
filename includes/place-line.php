@@ -137,6 +137,91 @@ function tufte_places_places_for_attachments( array $attachment_ids ): array {
 }
 
 /**
+ * Drop places that are an ancestor of another place in the list, since the
+ * child's locality already names them. NYC tagged with NoHo reads "NoHo, NYC" once.
+ *
+ * @param int[] $term_ids Place term IDs.
+ * @return int[] The rest, in their original order.
+ */
+function tufte_places_fold_ancestors( array $term_ids ): array {
+	$term_ids  = array_values( array_unique( array_map( 'intval', $term_ids ) ) );
+	$ancestors = array();
+	foreach ( $term_ids as $term_id ) {
+		$ancestors = array_merge( $ancestors, array_map( 'intval', get_ancestors( $term_id, 'place', 'taxonomy' ) ) );
+	}
+	return array_values( array_diff( $term_ids, $ancestors ) );
+}
+
+/**
+ * The current post's own places, for a post whose photos carry none.
+ *
+ * Apps like Jetpack can tag a post with places but not its photos. The
+ * post's places then show under its first image or gallery. When any photo in
+ * the post has a place, the photos speak for themselves and this returns nothing.
+ *
+ * @param array $block The image or gallery block being rendered.
+ * @return int[] Place term IDs, ancestors folded; empty when there's nothing to show.
+ */
+function tufte_places_post_fallback_places( array $block ): array {
+	$post = get_post();
+	if ( ! ( $post instanceof WP_Post ) || ! in_array( $post->post_type, tufte_places_synced_types(), true ) ) {
+		return array();
+	}
+
+	$ids = tufte_places_block_attachment_ids( $block );
+	if ( array() === $ids || tufte_places_first_media_ids( $post->post_content ) !== $ids ) {
+		return array();
+	}
+
+	if ( array() !== tufte_places_places_for_attachments( tufte_places_content_attachment_ids( $post->post_content ) ) ) {
+		return array();
+	}
+
+	$terms = wp_get_object_terms(
+		$post->ID,
+		'place',
+		array(
+			'orderby' => 'term_id',
+			'order'   => 'ASC',
+			'fields'  => 'ids',
+		)
+	);
+	if ( is_wp_error( $terms ) ) {
+		return array();
+	}
+
+	return tufte_places_fold_ancestors( $terms );
+}
+
+/**
+ * Attachment IDs of the first image or gallery in post content, searching
+ * nested blocks. A gallery counts as one block; its images don't count alone.
+ *
+ * @param string $content Post content.
+ * @return int[] Empty when the content has no image or gallery with photos.
+ */
+function tufte_places_first_media_ids( string $content ): array {
+	$find = static function ( array $blocks ) use ( &$find ): array {
+		foreach ( $blocks as $block ) {
+			$name = $block['blockName'] ?? '';
+			if ( 'core/image' === $name || 'core/gallery' === $name ) {
+				$ids = tufte_places_block_attachment_ids( $block );
+				if ( array() !== $ids ) {
+					return $ids;
+				}
+				continue;
+			}
+			$ids = $find( (array) ( $block['innerBlocks'] ?? array() ) );
+			if ( array() !== $ids ) {
+				return $ids;
+			}
+		}
+		return array();
+	};
+	return $find( parse_blocks( $content ) );
+}
+
+/**
  * Pin icon markup.
  *
  * @return string

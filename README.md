@@ -41,7 +41,9 @@ The library caption shows under a photo, and it stays live, so editing it in the
 
 ## The place line
 
-Under an image or gallery whose photos have places, the plugin adds a line wrapped in a `tufte-places-group` div. Images inside a gallery get a caption but no line of their own. The markup and class names are public API, so themes can style them:
+Under an image or gallery whose photos have places, the plugin adds a line wrapped in a `tufte-places-group` div. Images inside a gallery get a caption but no line of their own.
+
+Some apps, like the Jetpack app, can put a place on a post but not on its photos. When none of a post's photos have a place, the post's own places show under its first image or gallery instead. Once any photo in the post has a place, the photos win. A place tagged along with its own child (NYC with NoHo) folds into the child's locality, so the line reads NoHo, NYC once. The markup and class names are public API, so themes can style them:
 
 - `tufte-places-group`: wrapper around the block and its line (it carries the block's alignment class).
 - `tufte-places-line`: the line itself.
