@@ -31,19 +31,30 @@ function tufte_places_find_place_by_name( string $name ): int {
 	if ( '' === $name ) {
 		return 0;
 	}
-	$terms = get_terms(
-		array(
-			'taxonomy'   => 'place',
-			'hide_empty' => false,
-			'name__like' => $name,
-			'orderby'    => 'term_id',
-			'order'      => 'ASC',
-		)
-	);
-	if ( ! is_array( $terms ) ) {
-		return 0;
+	// Core stores &, <, and > encoded in term names, so look for that form too.
+	$encoded = str_replace( array( '&', '<', '>' ), array( '&amp;', '&lt;', '&gt;' ), wp_specialchars_decode( $name, ENT_QUOTES ) );
+	$terms   = array();
+	foreach ( array_unique( array( $name, $encoded ) ) as $like ) {
+		$found = get_terms(
+			array(
+				'taxonomy'   => 'place',
+				'hide_empty' => false,
+				'name__like' => $like,
+				'orderby'    => 'term_id',
+				'order'      => 'ASC',
+			)
+		);
+		if ( is_array( $found ) ) {
+			$terms = array_merge( $terms, $found );
+		}
 	}
-	$wanted = mb_strtolower( $name );
+	usort(
+		$terms,
+		static function ( $a, $b ): int {
+			return $a->term_id <=> $b->term_id;
+		}
+	);
+	$wanted = mb_strtolower( wp_specialchars_decode( $name, ENT_QUOTES ) );
 	foreach ( $terms as $term ) {
 		if ( mb_strtolower( wp_specialchars_decode( $term->name, ENT_QUOTES ) ) === $wanted ) {
 			return (int) $term->term_id;
@@ -79,6 +90,9 @@ function tufte_places_place_from_result( array $result ) {
 	}
 
 	$inserted = wp_insert_term( $name, 'place' );
+	if ( is_wp_error( $inserted ) && 'term_exists' === $inserted->get_error_code() && is_numeric( $inserted->get_error_data() ) ) {
+		return (int) $inserted->get_error_data();
+	}
 	if ( is_wp_error( $inserted ) ) {
 		$inserted->add_data( array( 'status' => 500 ) );
 		return $inserted;
@@ -109,6 +123,8 @@ function tufte_places_tag_photos( array $attachment_ids, int $term_id, bool $rem
 		$id = (int) $id;
 		if ( $remove ) {
 			wp_remove_object_terms( $id, $term_id, 'place' );
+			// Removing fires no set_object_terms, so resync the posts here.
+			tufte_places_resync_for_attachment( $id, array(), array(), 'place' );
 		} else {
 			wp_set_object_terms( $id, $term_id, 'place', true );
 		}

@@ -148,6 +148,27 @@ tufte_places_assert_same( 200, $tp_pp_response->get_status(), 'photo place: DELE
 tufte_places_assert_same( array( $tp_pp_old_place ), $tp_pp_terms( $tp_pp_a1 ), 'photo place: DELETE removes only that place' );
 tufte_places_assert_same( 400, $tp_pp_request( 'DELETE', array( 'attachments' => array( $tp_pp_a1 ) ), 'administrator' )->get_status(), 'photo place: DELETE needs a place' );
 
+// Names with an ampersand are stored encoded and still reuse.
+foreach ( array( 'PP Barnes & Noble', "PP Mom & Dad's" ) as $tp_pp_name ) {
+	$tp_pp_existing = get_term_by( 'name', $tp_pp_name, 'place' );
+	if ( $tp_pp_existing ) {
+		wp_delete_term( $tp_pp_existing->term_id, 'place' );
+	}
+}
+$tp_pp_amp   = (int) wp_insert_term( 'PP Barnes & Noble', 'place' )['term_id'];
+$tp_pp_child = (int) wp_insert_term( "PP Mom & Dad's", 'place', array( 'parent' => $tp_pp_park ) )['term_id'];
+array_push( $tp_pp_cleanup_terms, $tp_pp_child, $tp_pp_amp );
+$tp_pp_response = $tp_pp_request( 'POST', array( 'attachments' => array( $tp_pp_a3 ), 'result' => array( 'name' => 'pp barnes & noble', 'lat' => 1, 'lng' => 2 ) ), 'administrator' );
+tufte_places_assert_same( array( 200, $tp_pp_amp ), array( $tp_pp_response->get_status(), $tp_pp_response->get_data()['place']['id'] ?? null ), 'photo place: a name with & reuses the place' );
+$tp_pp_response = $tp_pp_request( 'POST', array( 'attachments' => array( $tp_pp_mine ), 'result' => array( 'name' => 'PP Barnes & Noble', 'lat' => 1, 'lng' => 2 ) ), 'author' );
+tufte_places_assert_same( 200, $tp_pp_response->get_status(), 'photo place: an author can reuse a place with & by name' );
+$tp_pp_response = $tp_pp_request( 'POST', array( 'attachments' => array( $tp_pp_a3 ), 'result' => array( 'name' => "PP Mom & Dad's", 'lat' => 1, 'lng' => 2 ) ), 'administrator' );
+tufte_places_assert_same( $tp_pp_child, $tp_pp_response->get_data()['place']['id'] ?? null, 'photo place: a child place with & is reused, not duplicated at the top' );
+
+// Removing a place resyncs the posts that use the photo.
+$tp_pp_request( 'DELETE', array( 'attachments' => array( $tp_pp_a2 ), 'place' => $tp_pp_fresh ), 'administrator' );
+tufte_places_assert_same( false, in_array( $tp_pp_fresh, tufte_places_sorted_terms( $tp_pp_using ), true ), 'photo place: DELETE takes the place off posts using the photo' );
+
 // Clean up.
 wp_set_current_user( $tp_pp_prev_user );
 wp_delete_post( $tp_pp_post, true );
