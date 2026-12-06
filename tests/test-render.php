@@ -53,8 +53,12 @@ tufte_places_assert_same( false, str_contains( do_blocks( $tp_gallery_with_overr
 tufte_places_assert_same( false, str_contains( do_blocks( $tp_gallery_with_same_caption ), '>The bread wall</figcaption><figcaption' ), 'render: a block caption equal to the library is not duplicated' );
 tufte_places_assert_same( 1, substr_count( do_blocks( $tp_gallery_with_same_caption ), '>The bread wall<' ), 'render: a block caption equal to the library shows once' );
 tufte_places_assert_same( true, str_contains( do_blocks( $tp_gallery_markup_hidden ), 'tufte-places-line' ), 'render: hidden-from-map photos still show their place' );
-tufte_places_assert_same( $tp_external_image_markup_rendered, do_blocks( $tp_external_image_markup ), 'render: an image without an ID is untouched' );
-tufte_places_assert_same( $tp_missing_image_markup_rendered, do_blocks( $tp_missing_image_markup ), 'render: an image whose attachment is gone is untouched' );
+// Core's lightbox gives each render a time-based ID; ignore it when comparing.
+$tp_strip_ids = static function ( string $html ): string {
+	return (string) preg_replace( '/(imageId&quot;:&quot;|data-wp-key=")[0-9a-f]+/', '$1', $html );
+};
+tufte_places_assert_same( $tp_strip_ids( $tp_external_image_markup_rendered ), $tp_strip_ids( do_blocks( $tp_external_image_markup ) ), 'render: an image without an ID is untouched' );
+tufte_places_assert_same( $tp_strip_ids( $tp_missing_image_markup_rendered ), $tp_strip_ids( do_blocks( $tp_missing_image_markup ) ), 'render: an image whose attachment is gone is untouched' );
 tufte_places_assert_same( true, str_contains( do_blocks( $tp_wide_gallery ), 'tufte-places-group alignwide' ), 'render: wrapper carries alignwide' );
 tufte_places_assert_same( true, str_contains( do_blocks( $tp_wide_gallery ), 'is-cropped alignwide' ), 'render: the gallery keeps its own classes' );
 $tp_single_out = do_blocks( $tp_single_image );
