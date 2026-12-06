@@ -1,6 +1,6 @@
 === Tufte Places ===
 Tags: places, photos, location, block theme
-Stable tag: 0.2.0
+Stable tag: 0.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -11,6 +11,10 @@ Places for photos and posts, shown as a line under images and galleries.
 The full description, tests, and deploy notes live in README.md.
 
 == Changelog ==
+
+= 0.3.0 =
+* Places you set on a post now show under its first photo or gallery when the photos themselves don't have a place. That's how posts from the Jetpack app get their place line.
+* A place tagged with its own parent, like NoHo and NYC, shows once as "NoHo, NYC" instead of twice.
 
 = 0.2.0 =
 * A place can be made from a Google Maps link. Paste one on the place screen, or send it over REST, and saving fills in the coordinates; a link that's only a search fills in an empty address instead.
