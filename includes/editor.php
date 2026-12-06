@@ -28,10 +28,17 @@ function tufte_places_enqueue_editor_script(): void {
 			'wp-data',
 			'wp-core-data',
 			'wp-i18n',
+			'wp-api-fetch',
 		),
 		TUFTE_PLACES_VERSION,
 		true
 	);
 	wp_set_script_translations( 'tufte-places-editor', 'tufte-places' );
+	wp_enqueue_style(
+		'tufte-places-editor',
+		plugins_url( 'assets/css/editor.css', TUFTE_PLACES_PLUGIN_FILE ),
+		array( 'wp-components' ),
+		TUFTE_PLACES_VERSION
+	);
 }
 add_action( 'enqueue_block_editor_assets', 'tufte_places_enqueue_editor_script' );
