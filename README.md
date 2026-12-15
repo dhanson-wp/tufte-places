@@ -40,6 +40,17 @@ The Places list has a Map column that links to each place's map, or says "Needs 
 
 Tag a photo with a place in the Places field of the media modal. Tag a post the same way, or let the plugin do it for you: when a post uses tagged photos, the plugin adds those places to the post, and it removes them again when the photos go away. A place you added by hand that also comes from a photo is removed when that photo goes away, so add a place by hand only when no photo carries it.
 
+## Finding a place from the editor
+
+I don't want to leave a post to tag its photos, so the Place panel on image and gallery blocks has a search box. Search, and it lists your own places first; if the place isn't there yet, the "Search OpenStreetMap" button asks OpenStreetMap through the same route as the place screen, with the same limits.
+
+- Picking one of your places adds it to the photo. Picking an OpenStreetMap result makes a new exact, top-level place with its name, address, and coordinates. If a place with that name already exists (in any case), it's reused as is, so a general place stays general.
+- On a gallery block, a pick goes to every photo in the gallery. Select a single image inside the gallery to give just that photo a place.
+- Picking only adds. The places already on the photos are listed above the search box, each with a Remove button.
+- Anyone who can edit the photos can tag them with existing places, but only people who can manage places (editors and up) can make new ones.
+
+The panel saves through `POST /tufte-places/v1/photo-place` (and `DELETE` to remove), which takes `attachments` and either a `place` ID or a `result` from the search route. Posts that use the photos update their places either way.
+
 ## Keep off the map
 
 Each photo has a "keep off the map" flag, a checkbox in the media modal and a toggle in the block sidebar for image and gallery blocks. The flag is stored for a future map. It doesn't change the page yet; the place line still shows.
