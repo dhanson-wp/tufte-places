@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Tufte Places
  * Description: Places for photos and posts: a reusable place record with a name, address, coordinates, and precision, shown as a line under images and galleries.
- * Version:     0.4.0
+ * Version:     0.5.0
  * Author:      Derek Hanson
  * License:     GPL-2.0-or-later
  * Text Domain: tufte-places
@@ -16,13 +16,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'TUFTE_PLACES_VERSION', '0.4.0' );
+define( 'TUFTE_PLACES_VERSION', '0.5.0' );
 define( 'TUFTE_PLACES_PLUGIN_FILE', __FILE__ );
 
 require_once __DIR__ . '/includes/map-link.php';
 require_once __DIR__ . '/includes/taxonomy.php';
 require_once __DIR__ . '/includes/admin-terms.php';
 require_once __DIR__ . '/includes/place-search.php';
+require_once __DIR__ . '/includes/photo-place.php';
 require_once __DIR__ . '/includes/attachments.php';
 require_once __DIR__ . '/includes/place-line.php';
 require_once __DIR__ . '/includes/render.php';
